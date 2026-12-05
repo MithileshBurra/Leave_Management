@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Workspace{% endblock %} · Team Leave Portal</title>
+<link rel="stylesheet" href="{% static 'leave.css' %}">
+<script defer src="{% static 'leave.js' %}"></script>
+</head>
+<body>
+{% if actor %}
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="{% url 'home' %}"><span class="brand-icon" aria-hidden="true">▦</span><span>Team Leave Portal</span></a>
+  <span class="nav-caption">WORKSPACE</span>
+  <nav aria-label="Workspace">
+  {% if actor.role == 'member' or actor.role == 'lead' %}
+    <a href="{% url 'home' %}" {% if nav == 'home' %}aria-current="page"{% endif %}><span aria-hidden="true">⌂</span> Overview</a>
+    <a href="{% url 'apply' %}" {% if nav == 'apply' %}aria-current="page"{% endif %}><span aria-hidden="true">✚</span> Request leave</a>
+    <a href="{% url 'requests' %}?scope=mine" {% if nav == 'history' %}aria-current="page"{% endif %}><span aria-hidden="true">≡</span> My requests</a>
+  {% endif %}
+  {% if actor.role == 'manager' %}
+    <a href="{% url 'home' %}" {% if nav == 'teams' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span> Teams</a>
+  {% endif %}
+  {% if actor.role == 'lead' or actor.role == 'manager' %}
+    <a href="{% url 'requests' %}?scope=review" {% if nav == 'review' %}aria-current="page"{% endif %}><span aria-hidden="true">✓</span> Approvals</a>
+  {% endif %}
+  {% if actor.role == 'manager' or actor.role == 'hr' %}
+    <a href="{% url 'reports' %}" {% if nav == 'reports' %}aria-current="page"{% endif %}><span aria-hidden="true">▥</span> Reports</a>
+  {% endif %}
+    <a href="{% url 'account' %}" {% if nav == 'account' %}aria-current="page"{% endif %}><span aria-hidden="true">◎</span> My account</a>
+    <a href="{% url 'notifications' %}" {% if nav == 'notifications' %}aria-current="page"{% endif %}><span aria-hidden="true">♧</span> Notifications <b class="nav-count" data-unread {% if not unread %}hidden{% endif %}>{{ unread }}</b></a>
+  </nav>
+  <div class="side-bottom">
+    <span class="demo-label"><i></i> Local demo</span>
+    <div class="identity"><span class="avatar">{{ actor.user.first_name|first }}{{ actor.user.last_name|first }}</span><div><strong>{{ actor.display_name }}</strong><small>{{ actor.get_role_display }}</small></div></div>
+    <form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button class="sign-out">Sign out</button></form>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar"><span>{% block crumb %}Workspace{% endblock %}</span>
+    <span class="top-date">{{ as_of|date:"D, j M Y" }} <span class="middot">·</span> <span data-clock data-timezone="Asia/Kolkata">{% now "g:i A" %}</span> IST</span>
+  </header>
+  <div class="content">
+  {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+  </div>
+</main>
+</div>
+<div class="toast" data-notification-toast hidden><a href="{% url 'notifications' %}">You have a new leave notification</a><button type="button" aria-label="Dismiss notification">×</button></div>
+{% else %}
+{% block welcome %}{% endblock %}
+{% endif %}
+</body>
+</html>

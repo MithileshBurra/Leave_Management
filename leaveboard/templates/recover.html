@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Recover account{% endblock %}
+{% block welcome %}
+<main class="recovery-page"><section class="panel form-panel">
+  <h1>Recover your account</h1>
+  <p>Enter your account email to receive your username and a password reset link.</p>
+  <form method="post" class="account-fields">{% csrf_token %}{{ form.as_div }}
+    <button class="button primary">Send recovery email</button>
+    <a class="button" href="{% url 'home' %}">Back to sign in</a>
+  </form>
+</section></main>
+{% endblock %}

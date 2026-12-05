@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block welcome %}
+<main class="welcome-shell">
+  <section class="welcome-hero">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span><span>Team Leave Portal</span></div>
+    <div class="welcome-copy"><h1>Manage leave across your teams.</h1><p>Request time off, review approvals, and see leave balances in one place.</p></div>
+    <div class="calendar-pattern" aria-hidden="true"></div>
+  </section>
+  <section class="welcome-roles">
+    <div class="sign-in-box">
+      <h2>Sign in</h2>
+      <form method="post" action="{% url 'home' %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field">{{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}</div>
+        <div class="field">{{ form.password.label_tag }}{{ form.password }}{{ form.password.errors }}</div>
+        <button class="button primary">Sign in</button>
+        <p class="recovery-link"><a href="{% url 'password_reset' %}">Forgot username or password?</a></p>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}

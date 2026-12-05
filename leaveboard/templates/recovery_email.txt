@@ -1,0 +1,8 @@
+You requested account recovery for Team Leave Portal.
+
+Your username is {{ user.get_username }}.
+
+To set a new password, open this link:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+If you only needed your username, you can keep using your current password.

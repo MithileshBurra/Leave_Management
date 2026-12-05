@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{% if own %}Leave overview{% else %}{{ person.display_name }}{% endif %}{% endblock %}
+{% block crumb %}{% if own %}Workspace <span>/</span> Overview{% else %}<a href="{% url 'home' %}">Teams</a> <span>/</span> <a href="{% url 'team' person.team_id %}">{{ person.team.name }}</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{% if own %}Hello, {{ person.user.first_name }}{% else %}{{ person.display_name }}{% endif %}</h1>
+  <p>{% if own %}SAP {{ person.sap_id }} <span class="middot">·</span> {% endif %}{{ person.team.name }} <span class="middot">·</span> {{ person.designation }}{% if not own %} <span class="middot">·</span> {{ person.get_role_display }}{% endif %}</p></div>
+  <div class="actions">
+  {% if own %}<a class="button primary" href="{% url 'apply' %}"><span aria-hidden="true">+</span> Request leave</a>
+  {% else %}<a class="button" href="{% url 'edit_staff' person.pk %}">Edit member</a>
+  <form method="post" action="{% url 'staff_access' person.pk %}">{% csrf_token %}<button class="button {% if person.user.is_active %}danger-text{% endif %}" name="active" value="{% if person.user.is_active %}no{% else %}yes{% endif %}">{% if person.user.is_active %}Deactivate access{% else %}Restore access{% endif %}</button></form>{% endif %}
+  </div>
+</div>
+
+{% if not own %}
+<div class="profile-meta">
+  <span><small>{% if person.role == 'lead' %}Reports to{% else %}Team Lead{% endif %}</small><strong>{{ reviewer.display_name|default:"Unassigned" }}</strong></span>
+  <span><small>Username</small><strong>{{ person.user.username }}</strong></span>
+  <span><small>Account</small><strong>{% if person.user.is_active %}Active{% else %}Inactive{% endif %}</strong></span>
+  <span><small>Joined</small><strong>{{ person.joined|date:"j M Y" }}</strong></span>
+</div>
+{% elif pending_reviews %}
+<a class="banner-link" href="{% url 'requests' %}?scope=review&status=pending">{{ pending_reviews }} team request{{ pending_reviews|pluralize }} awaiting your decision <strong>Review requests</strong></a>
+{% endif %}
+
+<section class="overview" aria-labelledby="balance-title">
+  <div class="section-head"><h2 id="balance-title">Leave balance</h2>
+  <form class="year-control" method="get"><label class="visually-hidden" for="balance-year">Leave year</label>
+  <select name="year" id="balance-year" data-autosubmit>{% for item in years %}<option {% if item == year %}selected{% endif %}>{{ item }}</option>{% endfor %}</select><noscript><button class="button">View</button></noscript></form></div>
+  <div class="metric-grid">
+    <article class="metric featured"><div class="metric-top">Annual leaves available</div><strong>{{ balance_rows.annual.remaining }} <small>days</small></strong></article>
+    <article class="metric"><div class="metric-top">Annual leaves availed</div><strong>{{ balance_rows.annual.used }} <small>days</small></strong></article>
+    <article class="metric featured"><div class="metric-top">Restricted holidays available</div><strong>{{ balance_rows.restricted.remaining }} <small>days</small></strong></article>
+    <article class="metric"><div class="metric-top">Restricted holidays availed</div><strong>{{ balance_rows.restricted.used }} <small>days</small></strong></article>
+  </div>
+  <p class="balance-note">Available days account for pending and upcoming approved requests.</p>
+</section>
+
+<div class="activity-section">
+  <section class="panel chart-panel"><div class="panel-head"><div><h2>Leave activity</h2><p>Approved days by month</p></div><span class="subtle-tag">{{ year }}</span></div>
+    <div class="chart" aria-label="Approved leave by month">
+    {% for item in chart %}<div class="chart-col"><div class="bar-space"><div class="bar {% if item.current %}current{% endif %}" style="--height:{{ item.height|stringformat:'.2f' }}%" title="{{ item.month }}: {{ item.days }} days"><span class="visually-hidden">{{ item.days }} days</span></div></div><small>{{ item.month }}</small></div>{% endfor %}
+    </div>
+  </section>
+</div>
+
+{% if not own %}
+<div class="dashboard-grid profile-leave">
+  <section class="panel"><div class="panel-head"><h2>Current leave</h2></div>
+  {% for leave in current %}<p class="simple-row"><a href="{% url 'detail' leave.pk %}">{{ leave.get_category_display }} · {{ leave.start|date:"j M" }}–{{ leave.end|date:"j M" }}</a><span class="status approved">Approved</span></p>
+  {% empty %}<p class="empty">No current leave.</p>{% endfor %}</section>
+  <section class="panel"><div class="panel-head"><h2>Upcoming leave</h2></div>
+  {% for leave in upcoming %}<p class="simple-row"><a href="{% url 'detail' leave.pk %}">{{ leave.get_category_display }} · {{ leave.start|date:"j M" }}–{{ leave.end|date:"j M" }}</a><span class="status {{ leave.status }}">{{ leave.approval_status }}</span></p>
+  {% empty %}<p class="empty">No upcoming leave.</p>{% endfor %}</section>
+</div>
+{% endif %}
+
+<section class="panel table-panel">
+  <div class="panel-head"><div><h2>{% if own %}My requests{% else %}Leave history{% endif %}</h2><p>{{ year }} leave records</p></div>
+    <div class="actions">
+    {% if own %}<a class="button small" href="{% url 'requests' %}?scope=mine&year={{ year }}">View all</a>
+      <a class="button small" href="{% url 'export' %}?scope=mine&year={{ year }}">Excel</a>
+      <a class="button small" href="{% url 'export' %}?scope=mine&year={{ year }}&format=print">PDF</a>
+    {% else %}
+      <a class="button small" href="{% url 'export' %}?scope=all&person={{ person.pk }}&year={{ year }}">Excel</a>
+      <a class="button small" href="{% url 'export' %}?scope=all&person={{ person.pk }}&year={{ year }}&format=print">PDF</a>
+    {% endif %}
+    </div>
+  </div>
+  {% include "leave_table.html" with own=True %}
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block crumb %}Workspace <span>/</span> My account{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>My account</h1><p>{{ actor.display_name }} · {{ request.user.email }}</p></div></div>
+<div class="form-grid account-grid">
+  <section class="panel form-panel"><h2>Change username</h2>
+    <form method="post" class="account-fields">{% csrf_token %}
+      {{ username_form.as_div }}
+      <button class="button primary" name="action" value="username">Save username</button>
+    </form>
+  </section>
+  <section class="panel form-panel"><h2>Change password</h2>
+    <form method="post" class="account-fields">{% csrf_token %}
+      {{ password_form.as_div }}
+      <button class="button primary" name="action" value="password">Save password</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

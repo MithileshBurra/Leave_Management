@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block crumb %}Workspace <span>/</span> Teams{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Teams</h1><p>{{ teams|length }} teams <span class="middot">·</span> {{ people }} team members <span class="middot">·</span> {{ lead_count }} team leads</p></div><div class="actions"><a class="button" href="{% url 'export' %}?scope=all">Excel</a><a class="button" href="{% url 'export' %}?scope=all&format=print">PDF</a></div></div>
+<div class="team-grid">
+{% for row in teams %}
+<a href="{% url 'team' row.team.pk %}" class="panel team-card">
+  <span class="team-emoji" aria-hidden="true">{{ row.team.emoji }}</span>
+  <h2>{{ row.team.name }}</h2><p>{{ row.team.summary }}</p>
+  <div class="team-card-meta"><span>{{ row.total }} active member{{ row.total|pluralize }}</span><strong>{% for lead in row.leads %}{{ lead.display_name }}{% if not forloop.last %}, {% endif %}{% empty %}Lead unassigned{% endfor %}</strong></div>
+</a>
+{% endfor %}
+</div>
+<section class="panel table-panel"><div class="panel-head"><div><h2>Awaiting your decision</h2><p>{{ pending }} request{{ pending|pluralize }} pending final approval</p></div><a class="button small" href="{% url 'requests' %}?scope=review">All approvals</a></div>
+{% include "leave_table.html" with leave_rows=queue %}
+</section>
+<section class="panel rollover"><div><h2>January 1 rollover</h2><p>Simulate next January 1 to credit annual balances. Switch back to today to continue the demo.</p></div>
+<form method="post" action="{% url 'demo_clock' %}" class="actions">{% csrf_token %}<button class="button" name="action" value="today">Restore today</button><button class="button primary" name="action" value="rollover">Simulate January 1</button></form>
+</section>
+{% endblock %}

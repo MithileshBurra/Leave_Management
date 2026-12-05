@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumb %}<a href="{% url 'home' %}">Teams</a> <span>/</span> <a href="{% url 'team' team.pk %}">{{ team.name }}</a>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ title }}</h1><p>{{ team.name }}</p></div></div>
+<section class="panel form-panel editor">
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+  {% for field in form %}<div class="field {% if field.field.widget.input_type == 'checkbox' %}check-field{% endif %}">
+  {% if field.field.widget.input_type == 'checkbox' %}
+    <label>{{ field }} Senior specialist allocation <small>32 annual days instead of 28</small></label>
+  {% else %}
+    {{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+  {% endif %}
+  {{ field.errors }}</div>{% endfor %}
+  <div class="actions form-actions"><button class="button primary">Save changes</button><a class="button" href="{% if person %}{% url 'profile' person.pk %}{% else %}{% url 'team' team.pk %}{% endif %}">Cancel</a></div>
+</form>
+</section>
+{% endblock %}

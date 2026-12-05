@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Leave request{% endblock %}
+{% block crumb %}<a href="{% url 'requests' %}?scope={% if actor.pk == leave.staff_id %}mine{% else %}review{% endif %}">Requests</a> <span>/</span> Details{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ leave.get_category_display }} request</h1><p>{{ leave.staff.display_name }} <span class="middot">·</span> {{ leave.team.name }}</p></div><span class="status {{ leave.status }}">{{ leave.approval_status }}</span></div>
+<div class="form-grid">
+  <section class="panel form-panel detail-panel">
+    <h2>Request details</h2>
+    <dl>
+    <div><dt>Dates</dt><dd>{{ leave.start|date:"j M Y" }}{% if leave.start != leave.end %} – {{ leave.end|date:"j M Y" }}{% endif %}</dd></div>
+    <div><dt>Working days</dt><dd>{{ leave.day_count }}</dd></div>
+    <div><dt>Reviewer</dt><dd>{{ leave.reviewer.display_name }} · {{ leave.reviewer.get_role_display }}</dd></div>
+    {% if leave.lead_approved %}
+    <div><dt>Team Lead approval</dt><dd>{{ leave.lead_reviewer.display_name }} · {{ leave.lead_approved|date:"j M Y, g:i a" }}{% if leave.lead_comment %}<br>{{ leave.lead_comment|linebreaksbr }}{% endif %}</dd></div>
+    {% endif %}
+    <div><dt>Reason</dt><dd>{{ leave.reason|linebreaksbr }}</dd></div>
+    {% if leave.attachment %}<div><dt>Attachment</dt><dd><a href="{% url 'attachment' leave.pk %}">Download supporting file</a></dd></div>{% endif %}
+    {% if leave.decided %}<div><dt>Decision recorded</dt><dd>{{ leave.decided|date:"j M Y, g:i a" }}</dd></div>{% endif %}
+    {% if leave.comment %}<div><dt>Comment</dt><dd>{{ leave.comment|linebreaksbr }}</dd></div>{% endif %}
+    </dl>
+  </section>
+  {% if can_decide %}<section class="panel form-panel decision"><h2>Review request</h2>
+    <form method="post">{% csrf_token %}<div class="field"><label for="comment">Comment <small>Optional</small></label><textarea id="comment" name="comment" maxlength="500" rows="4" placeholder="Add a note for the team member"></textarea></div>
+    <div class="actions"><button class="button primary" name="action" value="approved">{% if actor.role == "lead" %}Approve and forward{% else %}Approve{% endif %}</button><button class="button danger-text" name="action" value="rejected">Reject</button></div></form>
+  </section>{% endif %}
+  {% if can_withdraw %}<section class="panel form-panel decision"><h2>Withdraw request</h2><p>Withdrawing releases the reserved days.</p><form method="post">{% csrf_token %}<button class="button danger-text" name="action" value="withdraw">Withdraw</button></form></section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block crumb %}<a href="{% url 'home' %}">Teams</a> <span>/</span> {{ team.name }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="team-heading"><span class="team-emoji" aria-hidden="true">{{ team.emoji }}</span><div><h1>{{ team.name }}</h1><p>{{ team.summary }}</p></div></div><div class="actions"><a class="button" href="{% url 'edit_team' team.pk %}">Edit team &amp; emoji</a><a class="button primary" href="{% url 'add_staff' team.pk %}">+ Add member</a></div></div>
+<section class="panel table-panel">
+  <div class="panel-head"><div><h2>Team roster</h2><p>Team Lead{{ leads|length|pluralize }} · {% for lead in leads %}{{ lead.display_name }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}</p></div><div class="actions"><a class="button small" href="{% url 'export' %}?scope=all&team={{ team.pk }}">Excel</a><a class="button small" href="{% url 'export' %}?scope=all&team={{ team.pk }}&format=print">PDF</a></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Designation</th><th>Account</th><th><span class="visually-hidden">Profile</span></th></tr></thead><tbody>
+  {% for person in roster %}<tr><td><strong><a href="{% url 'profile' person.pk %}">{{ person.display_name }}</a></strong></td><td>{{ person.get_role_display }}</td><td>{{ person.designation }}</td><td><span class="status {% if person.user.is_active %}approved{% else %}withdrawn{% endif %}">{% if person.user.is_active %}Active{% else %}Inactive{% endif %}</span></td><td class="cell-action"><a href="{% url 'profile' person.pk %}">View profile</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">No members yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

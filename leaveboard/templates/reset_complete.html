@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Password reset{% endblock %}
+{% block welcome %}
+<main class="recovery-page"><section class="panel form-panel">
+  <h1>Password reset</h1>
+  <p>Sign in with your username and new password.</p>
+  <a class="button primary" href="{% url 'home' %}">Sign in</a>
+</section></main>
+{% endblock %}

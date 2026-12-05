@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ report_title }}{% endblock %}
+{% block crumb %}Workspace <span>/</span> Print report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ report_title }}</h1><p>Team Leave Portal · {{ as_of|date:"j M Y" }}</p></div><button class="button primary no-print" type="button" data-print>Print or save PDF</button></div>
+<section class="panel table-panel"><div class="table-wrap"><table><thead><tr>{% for label in headers %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="empty">No records to display.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

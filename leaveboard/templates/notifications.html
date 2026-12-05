@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block crumb %}Workspace <span>/</span> Notifications{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Notifications</h1><p>Updates on requests and decisions.</p></div>
+{% if unread %}<form method="post">{% csrf_token %}<button class="button">Mark all as read</button></form>{% endif %}</div>
+<section class="panel form-panel">
+{% for item in items %}<div class="notice-row"><span class="notice-indicator {% if not item.read %}unread{% endif %}"></span><div><a href="{% url 'detail' item.leave_id %}">{{ item.text }}</a>{% if item.leave.staff.display_name not in item.text %}<small>{{ item.leave.staff.display_name }}</small>{% endif %}<small>{{ item.created|date:"j M Y, g:i a" }}</small></div></div>{% empty %}<p class="empty">You’re all caught up.</p>{% endfor %}
+</section>
+{% endblock %}

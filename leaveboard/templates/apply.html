@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Request leave{% endblock %}
+{% block crumb %}Workspace <span>/</span> Request leave{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Request leave</h1><p>Choose a leave type and the dates you need.</p></div><a class="button" href="{% url 'home' %}">Back to overview</a></div>
+<div class="form-grid">
+<section class="panel form-panel"><h2>Request details</h2>
+  <form method="post" enctype="multipart/form-data" data-leave-form>{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div>
+    <div class="field-grid"><div class="field">{{ form.start.label_tag }}{{ form.start }}{{ form.start.errors }}</div><div class="field">{{ form.end.label_tag }}{{ form.end }}{{ form.end.errors }}</div></div>
+    <p class="form-note" data-leave-count aria-live="polite">Choose dates to see scheduled working days.</p>
+    <div class="field">{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}</div>
+    <div class="field"><label for="{{ form.attachment.id_for_label }}">Attachment <small>Optional</small></label>{{ form.attachment }}{{ form.attachment.errors }}<small>PDF, PNG, JPG or TXT up to 5 MB.</small></div>
+    <div class="actions form-actions"><button class="button primary">Submit request</button><a class="button" href="{% url 'home' %}">Cancel</a></div>
+  </form>
+</section>
+<aside class="form-aside">
+  <section class="panel form-panel"><h2>First approver</h2><p><strong>{{ reviewer.display_name|default:"Unassigned" }}</strong><br>{{ reviewer.get_role_display }}</p>{% if actor.role == "member" %}<p>After Team Lead approval, the Project Manager makes the final decision.</p>{% endif %}</section>
+  <section class="panel form-panel"><h2>Available balance</h2>{% for key, item in balance_rows.items %}<div class="simple-row"><span>{{ item.label }}</span><strong>{{ item.remaining }} days</strong></div>{% endfor %}</section>
+</aside>
+</div>
+{% endblock %}
